@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Design Aesthetic — Iron Man Inspired Portfolio with Video</title>
+
+    <meta name="description" content="Adrianne Rodjem P. Cabueñas — IT Student & Developer portfolio" />
+    <meta name="author" content="Adrianne Rodjem P. Cabueñas" />
+    <meta name="theme-color" content="#09090b" />
+    <meta name="color-scheme" content="dark" />
+
+    <style>
+      :root {
+        --bg: #09090b;
+        --bg2: #121216;
+        --card: rgba(22, 22, 28, 0.62);
+        --line: rgba(255, 200, 61, 0.18);
+        --y: #ffffff;
+        --gold: #c8c8c8;
+        --red: #ff2b2b;
+        --tx: #e8eaf0;
+        --mut: #a09ca3;
+        --iron-red: #d7191d;
+        --iron-gold: #ffcd00;
+      }
+      html { scroll-behavior: smooth; scroll-padding-top: 90px; height: 100%; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; background: var(--bg); color: var(--tx);
+        font: 16px/1.6 "Rajdhani", "Segoe UI", system-ui, sans-serif;
+        overflow-x: hidden; color-scheme: dark;
+      }
+      h1, h2, h3 {
+        font-family: "Orbitron", "Segoe UI", sans-serif; margin: 0; letter-spacing: 0.04em;
+      }
+      canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+      #spot { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+        background: radial-gradient(380px circle at 50% 30%, rgba(255,200,61,0.08), transparent 70%);
+      }
+      main, nav { position: relative; z-index: 2; }
+      section { max-width: 1100px; margin: 0 auto; padding: 90px 20px; }
+      .sec-t { font-size: clamp(1.6rem, 4vw, 2.4rem); color: var(--y); text-shadow: 0 0 18px rgba(255,200,61,0.45); margin-bottom: 34px; }
+      .sec-t small { display: block; font: 600 0.75rem "Rajdhani"; color: var(--mut); letter-spacing: 0.4em; }
+      .glass { background: var(--card); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: 16px; padding: 22px; transition: 0.35s; }
+      .glass:hover { border-color: var(--y); box-shadow: 0 0 28px rgba(255,200,61,0.22); transform: translateY(-5px); }
+      .rv { opacity: 0; transform: translateY(30px); transition: 1s cubic-bezier(0.2,0.8,0.2,1); }
+      .rv.on { opacity: 1; transform: none; }
+      nav {
+        position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+        display: flex; gap: 2px; padding: 6px; border-radius: 40px;
+        background: rgba(12,12,16,0.7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--line); z-index: 20; max-width: 96vw; overflow-x: auto; scrollbar-width: none;
+      }
+      nav a { color: var(--mut); text-decoration: none; padding: 7px 14px; border-radius: 30px; font-weight: 600; font-size: 0.9rem; white-space: nowrap; transition: 0.3s; }
+      nav a:hover { color: var(--tx); }
+      nav a.act { background: var(--y); color: #000; box-shadow: 0 0 16px rgba(255,200,61,0.6); }
+      .btn { display: inline-block; padding: 13px 28px; border-radius: 30px; font: 700 0.95rem "Rajdhani"; letter-spacing: 0.1em; text-decoration: none; cursor: pointer; border: 1px solid var(--y); color: var(--y); background: transparent; transition: 0.3s; }
+      .btn.p { background: var(--y); color: #000; box-shadow: 0 0 22px rgba(255,200,61,0.5); }
+      .btn:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 0 30px rgba(255,200,61,0.7); }
+      #home { min-height: 100vh; display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 20px; padding-top: 110px; position: relative; }
+      #home h1 { font-size: clamp(2.2rem, 6vw, 4.2rem); line-height: 1.05; color: #fff; }
+      #home h1 span { color: var(--y); text-shadow: 0 0 28px rgba(255,200,61,0.6); }
+      .intro { color: var(--mut); font-size: 1.15rem; margin: 18px 0 28px; max-width: 520px; }
+      .intro b { color: var(--tx); }
+      .sky { position: absolute; left: 0; right: 0; bottom: 0; height: 34vh; z-index: -1; opacity: 0.55; }
+      .emb { filter: drop-shadow(0 0 10px var(--y)); animation: pulse 3s ease-in-out infinite; }
+      @keyframes pulse { 50% { filter: drop-shadow(0 0 24px var(--y)); } }
+      .moon { position: absolute; right: 8%; top: 14%; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(255,200,61,0.25), transparent 70%); z-index: -1; }
+      .stage { perspective: 1000px; display: flex; justify-content: center; touch-action: pan-y; user-select: none; }
+      .card3 { width: 290px; height: 420px; position: relative; transform-style: preserve-3d; cursor: grab; transition: transform 0.6s cubic-bezier(0.2,0.8,0.2,1); }
+      .card3.drag { transition: none; cursor: grabbing; }
+      .face { position: absolute; inset: 0; border-radius: 20px; backface-visibility: hidden; -webkit-backface-visibility: hidden; padding: 22px; background: linear-gradient(160deg, #17171c, #060607); border: 2px solid var(--y); box-shadow: 0 0 34px rgba(255,200,61,0.35), inset 0 0 30px rgba(255,200,61,0.07); overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; }
+      .face.bk { transform: rotateY(180deg); align-items: flex-start; text-align: left; }
+      .holo { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,200,61,0.18) 45%, rgba(120,220,255,0.14) 55%, transparent 70%); background-size: 250% 100%; animation: sheen 4s linear infinite; pointer-events: none; }
+      @keyframes sheen { to { background-position: -250% 0; } }
+      .ph { width: 130px; height: 130px; border-radius: 50%; margin: 14px 0; border: 3px solid var(--y); background: radial-gradient(circle at 50% 35%, #32323b, #0e0e11); display: grid; place-items: center; font: 800 2.6rem Orbitron; color: var(--y); box-shadow: 0 0 22px rgba(255,200,61,0.5); }
+      .face h3 { color: #fff; font-size: 1.15rem; }
+      .face p { margin: 4px 0; color: var(--mut); font-size: 0.95rem; }
+      .face .row { width: 100%; margin: 6px 0; font-size: 0.95rem; }
+      .row b { color: var(--y); }
+      .hint { text-align: center; color: var(--mut); font-size: 0.8rem; margin-top: 16px; letter-spacing: 0.15em; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+      .tag { display: inline-block; font-size: 0.78rem; padding: 2px 10px; margin: 8px 6px 0 0; border: 1px solid var(--line); border-radius: 20px; color: var(--y); }
+      .skgrid-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+      .skcard { display: flex; flex-direction: column; padding: 26px 22px 22px; }
+      .skhead h3 { margin: 0; font-size: 1.05rem; }
+      .skhead p { margin: 5px 0 0; color: var(--mut); font-size: 0.78rem; }
+      .sktiles { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 12px 6px; margin-top: 18px; }
+      .sktile { flex: 0 0 92px; width: 92px; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 8px 2px; border: 1px solid transparent; border-radius: 14px; transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease; }
+      .sktile:hover { transform: translateY(-3px); border-color: rgba(255,200,61,0.26); background: rgba(255,255,255,0.025); }
+      .skchip { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 14px; background: #f2f2f4; box-shadow: 0 6px 16px rgba(0,0,0,0.38); transition: box-shadow 0.25s ease, transform 0.25s ease; }
+      .sktile:hover .skchip { box-shadow: 0 0 0 1px rgba(255,200,61,0.55), 0 8px 20px rgba(0,0,0,0.45); }
+      .skchip img { width: 30px; height: 30px; object-fit: contain; }
+      .skname { color: #d3d3d9; font-size: 0.72rem; line-height: 1.25; text-align: center; }
+      @media (max-width: 1000px) and (min-width: 761px) { .skgrid-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sktile { flex: 0 0 calc(50% - 3px); width: calc(50% - 3px); } }
+      @media (max-width: 760px) { .skgrid-wrap { grid-template-columns: 1fr; } }
+      @media (max-width: 420px) { .sktile { flex: 0 0 calc(50% - 3px); width: calc(50% - 3px); } }
+      .pimg { height: 140px; border-radius: 10px; margin-bottom: 14px; background: linear-gradient(135deg, #212128, #0e0e11); display: grid; place-items: center; border: 1px solid var(--line); overflow: hidden; position: relative; }
+      .links { margin-top: 14px; display: flex; gap: 10px; }
+      .links .btn { padding: 7px 16px; font-size: 0.8rem; }
+      .tl { position: relative; border-left: 2px solid var(--line); margin-left: 10px; padding-left: 28px; }
+      .tl .glass { margin-bottom: 22px; }
+      .tl .glass::before { content: ""; position: absolute; left: -37px; top: 28px; width: 14px; height: 14px; border-radius: 50%; background: var(--y); box-shadow: 0 0 0 0 rgba(255,200,61,0.7); animation: ping 2s infinite; }
+      @keyframes ping { to { box-shadow: 0 0 0 14px transparent; } }
+      .tl .glass { position: relative; }
+      .yr { color: var(--y); font: 700 0.85rem Orbitron; }
+      .bar { height: 8px; background: #1f1f26; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+      .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--y)); box-shadow: 0 0 12px var(--y); transition: width 1.4s cubic-bezier(0.2,0.8,0.2,1); }
+      @media (max-width: 820px) { #home { grid-template-columns: 1fr; text-align: center; padding-top: 100px; } .intro { margin-inline: auto; } .cg { grid-template-columns: 1fr; } nav a { padding: 7px 10px; font-size: 0.8rem; } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+      .abt { position: relative; }
+      .abg { display: grid; grid-template-columns: 1fr 1.05fr 1fr; gap: 28px; align-items: center; }
+      .ghost { position: absolute; top: 30px; left: 0; right: 0; text-align: center; font: 400 clamp(4.2rem, 13vw, 9.5rem)/1 Anton, Impact, sans-serif; color: transparent; -webkit-text-stroke: 2px rgba(255,200,61,0.18); pointer-events: none; z-index: -1; }
+      .hi2 { font: 800 clamp(2rem, 4vw, 3rem)/1.1 "Segoe UI", system-ui, sans-serif; color: var(--y); letter-spacing: -0.01em; margin: 0; }
+      .nm3 { font: 800 clamp(2.1rem, 4.4vw, 3.5rem)/1.05 "Segoe UI", system-ui, sans-serif; margin: 0 0 26px; letter-spacing: -0.01em; background: linear-gradient(180deg, #fff 35%, #8a8890); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .nm3 span { display: block; }
+      .abp { display: flex; justify-content: center; }
+      .abp img { width: 100%; max-width: 400px; display: block; -webkit-mask-image: radial-gradient(ellipse 52% 50% at 50% 48%, #000 42%, transparent 100%); mask-image: radial-gradient(ellipse 52% 50% at 50% 48%, #000 42%, transparent 100%); }
+      .abr p { color: #d8d5da; margin: 0 0 16px; line-height: 1.75; }
+      .abr b { color: #fff; }
+      .abr .btn { margin-top: 10px; }
+      .btn.ic { display: inline-flex; align-items: center; gap: 9px; border-radius: 12px; padding: 12px 20px; }
+      @media (max-width: 820px) { .abg { grid-template-columns: 1fr; text-align: center; } .abp img { max-width: 320px; } .abt .ghost { top: 60px; } }
+      .edu { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      .edc { display: flex; align-items: center; gap: 22px; padding: 30px 28px; }
+      .edc .lg { width: 100px; height: 100px; flex: none; display: grid; place-items: center; }
+      .edc .lg img { max-width: 100%; max-height: 100%; object-fit: contain; }
+      .edc h3 { font: 700 1.15rem "Segoe UI", system-ui, sans-serif; letter-spacing: 0; color: #fff; }
+      .edc p { margin: 6px 0 0; color: var(--mut); }
+      @media (max-width: 820px) { .edu { grid-template-columns: 1fr; } .edc .lg { width: 70px; height: 70px; } .edc { padding: 22px; } }
+      footer { position: relative; z-index: 2; text-align: center; color: var(--mut); padding: 30px; font-size: 0.85rem; }
+      footer .totop { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 10px 22px; }
+      #intro { position: fixed; inset: 0; z-index: 99; background: #000; display: grid; place-items: center; overflow: hidden; cursor: pointer; transition: opacity 1s ease, filter 1s ease, transform 1s ease, background-color 1s ease, visibility 0s 1s; }
+      #intro.bg { background-color: transparent; }
+      #intro.out { opacity: 0; filter: blur(14px); transform: scale(1.06); visibility: hidden; pointer-events: none; }
+      .in-glow { position: absolute; width: 460px; height: 460px; border-radius: 50%; background: radial-gradient(circle, rgba(255,43,43,0.18), transparent 70%); filter: blur(40px); pointer-events: none; animation: in-drift 12s ease-in-out infinite alternate; }
+      .in-glow.a { top: -150px; left: -150px; }
+      .in-glow.b { bottom: -170px; right: -140px; animation-delay: -6s; }
+      @keyframes in-drift { to { transform: translate(40px, 30px) scale(1.08); } }
+      .in-stack { display: grid; place-items: center; padding: 0 20px; text-align: center; }
+      .in-stack > * { grid-area: 1 / 1; opacity: 0; transition: opacity 0.6s ease, transform 1s cubic-bezier(0.65,0,0.25,1); }
+      .in-stack > .on { opacity: 1; }
+      .in-load { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+      .in-count { font-family: "Orbitron", "Segoe UI", sans-serif; font-size: clamp(2.6rem, 8vw, 3.6rem); font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
+      .in-count .pct { color: #ff2b2b; font-size: 0.55em; margin-left: 4px; }
+      .in-bar { width: min(260px, 70vw); height: 3px; background: #1e1e24; border-radius: 3px; overflow: hidden; }
+      .in-bar > div { height: 100%; background: linear-gradient(90deg, #ff2b2b, #fff); box-shadow: 0 0 12px rgba(255,43,43,0.6); transition: width 0.15s linear; }
+      .in-welcome p { margin: 0; font-family: "Rajdhani", "Segoe UI", sans-serif; font-size: clamp(1.1rem, 3vw, 1.5rem); font-weight: 500; letter-spacing: 0.05em; color: #9a9aa3; }
+      .in-welcome b { color: #ff2b2b; font-weight: 700; margin-left: 0.2em; text-shadow: 0 0 22px rgba(255,43,43,0.5); }
+      .in-logo { display: flex; align-items: baseline; font-family: "Segoe UI", system-ui, sans-serif; font-size: clamp(3rem, 11vw, 6rem); font-weight: 800; letter-spacing: -0.01em; color: #f5f5f5; text-shadow: 0 0 4px #fff, 0 0 18px rgba(255,43,43,0.7), 0 0 40px rgba(255,43,43,0.5); transform-origin: center; }
+      .in-logo b { color: #ff2b2b; text-shadow: 0 0 14px rgba(255,43,43,0.8); }
+      main { animation: site-in 1.4s ease 0.3s both; }
+      @keyframes site-in { from { opacity: 0; filter: blur(8px); transform: translateY(18px); } to { opacity: 1; filter: none; transform: none; } }
+      .giant { position: absolute; left: 12px; top: 102px; z-index: -1; font: 400 var(--g)/0.86 Anton, Impact, "Arial Narrow", sans-serif; color: var(--y); white-space: nowrap; pointer-events: none; user-select: none; }
+      .hl { margin-top: calc(var(--g) * 0.86 - 10px); position: relative; }
+      .loc { font: 400 0.8rem "Courier New", monospace; letter-spacing: 0.22em; color: var(--mut); margin-bottom: 6px; }
+      #home h1.nmh { font-family: Anton, Impact, "Arial Narrow", sans-serif; font-weight: 400; letter-spacing: 0; text-transform: uppercase; line-height: 0.98; font-size: clamp(2.6rem, 8vw, 5.4rem); color: #f6f4f0; }
+      .dot { display: inline-block; width: 0.16em; height: 0.16em; background: var(--y); margin-left: 0.06em; }
+      #home .stage { margin-top: calc(var(--g) * 0.5); }
+      @media (max-width: 820px) { #home .stage { margin-top: 170px; } .hl { margin-top: calc(var(--g) * 0.86 - 20px); } }
+      .strap { position: absolute; left: 50%; top: -150px; width: 38px; height: 150px; margin-left: -19px; background: linear-gradient(90deg, #09090a, #25252d 50%, #09090a); border-left: 2px solid var(--y); border-right: 2px solid var(--y); display: grid; place-items: center; pointer-events: none; }
+      .strap span { writing-mode: vertical-rl; transform: rotate(180deg); font: 700 0.66rem "Segoe UI", system-ui, sans-serif; letter-spacing: 0.22em; color: #fff; white-space: nowrap; }
+      .strap::after { content: ""; position: absolute; left: 50%; bottom: -20px; width: 46px; height: 28px; margin-left: -23px; border-radius: 5px; background: linear-gradient(#f0f0f0, #8d8d8d 60%, #c4c4c4); box-shadow: 0 3px 8px rgba(0,0,0,0.7); }
+      nav { width: min(1100px, 94vw); justify-content: space-between; align-items: center; padding: 10px 14px 10px 26px; gap: 14px; overflow: visible; box-shadow: 0 10px 34px rgba(0,0,0,0.55); }
+      .links2 { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+      .links2::-webkit-scrollbar { display: none; }
+      nav a.brand { padding: 0; font: 800 1.3rem "Segoe UI", system-ui, sans-serif; letter-spacing: -0.01em; color: #fff; flex: none; }
+      nav a.brand b { color: var(--y); }
+      nav a.brand:hover { color: #fff; }
+      nav a.act { background: none; box-shadow: none; color: #fff; font-weight: 700; text-shadow: 0 0 14px rgba(255,200,61,0.8); position: relative; }
+      nav a.act::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 2px; height: 2px; border-radius: 2px; background: var(--y); box-shadow: 0 0 8px var(--y); }
+      .tg { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; background: transparent; color: var(--mut); display: grid; place-items: center; cursor: pointer; transition: 0.3s; }
+      .tg:hover { color: var(--y); transform: rotate(45deg); }
+      .tg.off { opacity: 0.45; }
+      @media (max-width: 820px) { nav { padding: 8px 8px 8px 16px; gap: 8px; } nav a { padding: 8px 13px; font-size: 0.88rem; } nav { gap: 6px; } }
+      .edc .lg { background: #fff; border-radius: 18px; padding: 8px; box-shadow: 0 0 18px rgba(255,255,255,0.12); }
+      .edc .lg { overflow: hidden; }
+      .edc .lg img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; display: block; }
+      .aimg { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 12px; margin-bottom: 14px; display: block; border: 1px solid var(--line); }
+      .glass.ach { text-align: left; }
+      .abt { position: relative; }
+      .abg { display: grid; grid-template-columns: 1fr 1.05fr 1fr; gap: 28px; align-items: center; }
+      .ghost { position: absolute; top: 30px; left: 0; right: 0; text-align: center; font: 400 clamp(4.2rem, 13vw, 9.5rem)/1 Anton, Impact, sans-serif; color: transparent; -webkit-text-stroke: 2px rgba(255,200,61,0.18); pointer-events: none; z-index: -1; }
+      .hi2 { font: 800 clamp(2rem, 4vw, 3rem)/1.1 "Segoe UI", system-ui, sans-serif; color: var(--y); letter-spacing: -0.01em; margin: 0; }
+      .nm3 { font: 800 clamp(2.1rem, 4.4vw, 3.5rem)/1.05 "Segoe UI", system-ui, sans-serif; margin: 0 0 26px; letter-spacing: -0.01em; background: linear-gradient(180deg, #fff 35%, #8a8890); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .nm3 span { display: block; }
+      .abp { display: flex; justify-content: center; }
+      .abp img { width: 100%; max-width: 400px; display: block; -webkit-mask-image: radial-gradient(ellipse 52% 50% at 50% 48%, #000 42%, transparent 100%); mask-image: radial-gradient(ellipse 52% 50% at 50% 48%, #000 42%, transparent 100%); }
+      .abr p { color: #d8d5da; margin: 0 0 16px; line-height: 1.75; }
+      .abr b { color: #fff; }
+      .abr .btn { margin-top: 10px; }
+      .btn.ic { display: inline-flex; align-items: center; gap: 9px; border-radius: 12px; padding: 12px 20px; }
+      @media (max-width: 820px) { .abg { grid-template-columns: 1fr; text-align: center; } .abp img { max-width: 320px; } .abt .ghost { top: 60px; } }
+      .mh2 { font: 800 clamp(2rem, 4.2vw, 3.3rem)/1.08 "Segoe UI", system-ui, sans-serif; margin: 0; letter-spacing: -0.01em; color: #fff; }
+      .mh2 span { display: block; color: var(--y); }
+      .pt { position: relative; }
+      .sp2 { position: absolute; right: 18px; top: 16px; }
+      .arts { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 150px; height: 150px; flex: none; border-radius: 6px; overflow: hidden; }
+      .arts i { display: block; }
+      .arts i:nth-child(1) { background: linear-gradient(135deg, #3a1414, #120808); }
+      .arts i:nth-child(2) { background: linear-gradient(135deg, #c8c8c8, #3a0f0b); }
+      .arts i:nth-child(3) { background: linear-gradient(135deg, #2b2323, #0d0909); }
+      .arts i:nth-child(4) { background: linear-gradient(135deg, #ffffff, #5a1510); }
+      .pc h4 { font-size: 1.35rem; font-weight: 800; font-family: "Segoe UI", system-ui, sans-serif; }
+      .own { color: var(--mut); font-size: 1.02rem; margin: 2px 0 8px; }
+      .sv { display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 600; font-size: 0.9rem; }
+      .ck { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #000; font-size: 0.75rem; }
+      @media (max-width: 820px) { .arts { width: 90px; height: 90px; } .sp2 { display: none; } }
+      
+      /* ---------- Iron Man accents: red + gold + arc-reactor glow ---------- */
+      .giant, .hi2, .mh2 span { color: var(--red); }
+      .dot { background: var(--red); }
+      .ghost { -webkit-text-stroke: 2px rgba(215, 25, 32, 0.3); }
+      body::before { background: radial-gradient(ellipse at 50% 115%, rgba(215,25,32,0.25), transparent 60%); }
+      .moon { background: radial-gradient(circle, rgba(127,220,255,0.3), transparent 70%); }
+      .emb { filter: drop-shadow(0 0 10px #ffffff); }
+      @keyframes pulse { 50% { filter: drop-shadow(0 0 24px #ffffff); } }
+      
+      /* ---------- Iron Man (Stark HUD) background ---------- */
+      body::before { background: radial-gradient(ellipse at 50% 115%, rgba(215,25,32,0.32), transparent 60%), radial-gradient(ellipse at 85% 10%, rgba(127,220,255,0.12), transparent 50%); }
+      body::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; background-image: linear-gradient(rgba(255,200,61,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,200,61,0.05) 1px, transparent 1px); background-size: 56px 56px; -webkit-mask-image: radial-gradient(ellipse at center, #000 25%, transparent 80%); mask-image: radial-gradient(ellipse at center, #000 25%, transparent 80%); }
+      .moon { width: 280px; height: 280px; right: 6%; top: 10%; border-radius: 50%; background: radial-gradient(circle, rgba(127,220,255,0.4), rgba(127,220,255,0.1) 45%, transparent 70%); }
+      .moon::before, .moon::after { content: ""; position: absolute; border-radius: 50%; }
+      .moon::before { inset: 16px; border: 3px dashed rgba(127,220,255,0.55); animation: spin 24s linear infinite; }
+      .moon::after { inset: 62px; border: 2px solid rgba(255,200,61,0.55); box-shadow: 0 0 24px rgba(127,220,255,0.4); }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      
+      /* ---------- About photo hover reveal ---------- */
+      @property --rr { syntax: "<length>"; inherits: true; initial-value: 0px; }
+      .rvl { position: relative; width: min(405px, 88vw); aspect-ratio: 405/640; --rx: 50%; --ry: 20%; --rr: 0px; transition: --rr 0.35s ease; touch-action: pan-y; cursor: crosshair; -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); filter: drop-shadow(0 10px 30px rgba(215,25,32,0.35)); }
+      .abp .rvl img { -webkit-mask-image: none; mask-image: none; filter: none; max-width: none; }
+      .rvl .base { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .abp .rvl img.iron { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; -webkit-mask-image: radial-gradient(circle calc(var(--rr) + 0.01px) at var(--rx) var(--ry), #000 68%, transparent 100%); mask-image: radial-gradient(circle calc(var(--rr) + 0.01px) at var(--rx) var(--ry), #000 68%, transparent 100%); }
+      .rglow { position: absolute; left: var(--rx); top: var(--ry); width: calc(var(--rr) * 2); height: calc(var(--rr) * 2); transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid rgba(127,220,255,0.65); box-shadow: 0 0 22px rgba(127,220,255,0.55), inset 0 0 18px rgba(127,220,255,0.25); pointer-events: none; }
+      
+      /* ---------- Project screenshots ---------- */
+      .pimg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+      .pimg img[src$=".svg"] { object-fit: contain; padding: 22px; filter: drop-shadow(0 10px 24px rgba(217,75,32,0.28)); }
+      body::after { opacity: 0.7; }
+      
+      /* ---------- Back to home button ---------- */
+      footer .totop { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 10px 22px; }
+      footer p { margin: 0; }
+      
+      /* ---------- ID card: cream lanyard badge ---------- */
+      .face.cr { padding: 0; align-items: stretch; text-align: left; color: #111; border: 2px solid #111; background: #efe8d4 radial-gradient(rgba(0,0,0,0.07) 1px, transparent 1.3px) 0 0/9px 9px; box-shadow: 0 0 34px rgba(255,200,61,0.25); }
+      .cr-tag { position: absolute; left: 22px; top: 30px; background: #111; color: #fff; font: 400 1rem Anton, Impact, sans-serif; letter-spacing: 0.08em; padding: 3px 14px; }
+      .cr-logo, .cb-logo { position: absolute; right: 14px; top: 16px; width: 46px; height: 46px; object-fit: contain; }
+      .cr-big { position: absolute; left: 18px; top: 64px; font: 400 3rem/1 Anton, Impact, sans-serif; color: #111; letter-spacing: 0.01em; white-space: nowrap; }
+      .cr-pf { position: absolute; left: 18px; right: 52px; top: 128px; height: 230px; border: 3px solid #111; background: #1a1a1a; overflow: hidden; }
+      .cr-pf img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
+      .cr-vt { position: absolute; right: 14px; top: 128px; writing-mode: vertical-rl; font: 400 0.95rem Anton, Impact, sans-serif; color: #111; letter-spacing: 0.08em; }
+      .cr-name { position: absolute; left: 12px; bottom: 76px; background: #111; color: #fff; font: 400 0.8rem Anton, Impact, sans-serif; letter-spacing: 0.04em; padding: 6px 10px; transform: rotate(-2deg); max-width: 260px; }
+      .cr-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: #111; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font: 400 1.5rem Anton, Impact, sans-serif; }
+      .cr-foot small { font: 600 0.72rem Rajdhani, "Segoe UI", sans-serif; letter-spacing: 0.06em; color: #d9d3c2; }
+      .cb-stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: repeating-linearienal(-45deg, #111 0 6px, #efe8d4 6px 12px); }
+      .cb-scan { position: absolute; left: 24px; top: 22px; background: #111; color: #fff; font: 400 0.9rem Anton, Impact, sans-serif; letter-spacing: 0.1em; padding: 6px 12px; transform: rotate(-4deg); }
+      .cb-box { position: absolute; left: 24px; right: 52px; top: 86px; background: #111; color: #fff; border-radius: 6px; padding: 12px 10px; text-align: center; }
+      .cb-box h4 { font: 400 1rem Anton, Impact, sans-serif; letter-spacing: 0.08em; margin: 0 0 8px; }
+      .cb-box .qrw { width: 190px; height: 190px; margin: 0 auto; }
+      .cb-vt { position: absolute; right: 12px; top: 86px; bottom: 90px; width: 28px; background: #111; color: #fff; writing-mode: vertical-rl; font: 400 0.78rem Anton, Impact, sans-serif; letter-spacing: 0.1em; text-align: center; }
+      .cb-name { position: absolute; left: 14px; right: 14px; bottom: 16px; background: #111; color: #fff; padding: 8px 12px; }
+      .cb-name b { display: block; font: 400 0.95rem Anton, Impact, sans-serif; letter-spacing: 0.03em; font-weight: 400; }
+      .cb-name small { font: 600 0.75rem Rajdhani, "Segoe UI", sans-serif; color: #d9d3c2; }
+      
+      /* ---------- Core design ethos ---------- */
+      /* This aesthetic combines:
+         - Dark mode with #09090b base
+         - Gold/cream accents (#c8c8c8, #f5f5f5)
+         - Iron Man red (#d7191d, #ff2b2b) as secondary
+         - Orbitron + Rajdhani typography
+         - Glassmorphism with blur
+         - Mouse-following spotlight
+         - 3D card interactions
+         - Animated canvas particles
+         - Sky gradient bottom anchor
+      */
+    </style>
+  </head>
+  <body>
+    <!-- Animated canvas background -->
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div id="spot"></div>
+
+    <nav class="main-nav" aria-label="Primary">
+      <a class="brand" href="#home" aria-label="adie home">
+        <b class="lt">&lt;</b><span>adie</span><b class="lt">&gt;</b>
+      </a>
+      <div class="links2" id="primary-links">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#education">Education</a>
+        <a href="#achievements">Achievements</a>
+        <a href="#skills">Skills</a>
+        <a href="#tech-stack">Tech Stack</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-links" aria-label="Open navigation menu">
+        <span/><span/><span/>
+      </button>
+    </nav>
+
+    <main>
+      <!-- Home section -->
+      <section id="home">
+        <div class="giant" aria-hidden="true">A</div>
+        <div class="hl">
+          <h1 class="nmh">Adrianne Rodjem P. Cabueñas</h1>
+          <div class="loc">MATI CITY, PHILIPPINES</div>
+        </div>
+        <div class="avail"><span class="dot" aria-hidden="true"></span>Open to internships & freelance work</div>
+        <p class="intro"><b>IT Student, Developer & Creative Thinker.</b> Building clean, fast and powerful web experiences, engineered like a suit of armor.</p>
+        <div class="cta">
+          <a class="btn p" href="#projects">EXPLORE MY WORK</a>
+          <a class="btn" href="#contact">CONTACT ME</a>
+        </div>
+      </section>
+
+      <!-- About section -->
+      <section id="about" class="abt">
+        <div class="ghost" aria-hidden="true">ABOUT ME</div>
+        <div class="abg">
+          <div class="abl rv">
+            <h2 class="hi2">Hi, I'm</h2>
+            <h2 class="nm3"><span>Adrianne</span><span>Rodjem</span><span>P.</span><span>Cabueñas</span></h2>
+            <a class="btn p ic" href="#contact">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 3v5h5M9 13h6M9 17h6"/>
+              </svg> Contact Me
+            </a>
+          </div>
+          <div class="abp rv">
+            <div class="rvl" onPointerMove="(e)=>{this.style.setProperty('--rr','95px')}" onPointerDown="(e)=>{this.style.setProperty('--rr','95px')}" onPointerLeave="()=>this.style.setProperty('--rr','0px')">
+              <div class="base">
+                <img src="Aboutme.webp" alt="Adrianne Rodjem P. Cabueñas" loading="lazy" decoding="async"/>
+                <img src="Rider.webp" alt="" class="iron" aria-hidden="true" loading="lazy" decoding="async"/>
+              </div>
+              <div class="rglow"/></div>
+            </div>
+          </div>
+          <div class="abr rv">
+            <p>I'm a <b>3rd-year BSIT student</b> at Davao Oriental State University. I build full-stack web apps — from a React dealer-management dashboard to PHP/MySQL systems — and care about interfaces that are fast, clear and feel alive.</p>
+            <p>Right now I'm deepening my work with <b>React, PHP, MySQL and Laravel</b>, and I'm looking for an internship where I can ship real features and learn from a team.</p>
+            <a class="btn ic" href="#projects">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>
+              </svg> View Projects ↗
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Projects section with video -->
+      <section id="projects" class="grid">
+        <div class="grid">
+          <!-- Video Project (local MP4) -->
+          <div class="glass rv proj vcard">
+            <div class="vmedia">
+              <button class="vthumb" type="button" aria-label="Play video" onclick="openVideoModal()">
+                <span class="vplay" aria-hidden="true">📹</span>
+                <span class="vdur" aria-hidden="true">Local video</span>
+              </button>
+            </div>
+            <div class="vbody">
+              <span class="pstatus">Video</span>
+              <h3>Mini System Integration: From Data to Functionality</h3>
+              <p>A Java walkthrough of separate data and display classes wired into one working mini system — showing clean class separation, data flow and reusable components.</p>
+              <div class="ptags"><span class="tag">Java</span><span class="tag">OOP</span><span class="tag">System Integration</span></div>
+              <div class="links">
+                <button class="btn p" type="button" onclick="openVideoModal()">Watch locally</button>
+                <a class="btn" href="https://youtu.be/uHfgm9RezaA" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project card 1 -->
+          <div class="glass rv proj">
+            <div class="pimg" style="background: linear-gradient(135deg, #2a0a0a, #0f0f13);">
+              <img src="riders-peak.svg" alt="Rider's Peak Dealer Management" loading="lazy" decoding="async"/>
+            </div>
+            <div class="vbody">
+              <span class="pstatus">Live</span>
+              <h3>Rider's Peak Dealer Management</h3>
+              <p>A connected dealership workspace for unit sales, parts, service, customers and finance. A responsive React web app that keeps dealer operations in one organized place.</p>
+              <div class="ptags"><span class="tag">React</span><span class="tag">Web App</span><span class="tag">Vercel</span></div>
+              <div class="links"><a class="btn" href="https://riders-peak-dealer-system.vercel.app/" target="_blank" rel="noopener">Live Demo</a></div>
+            </div>
+          </div>
+
+          <!-- Project card 2 -->
+          <div class="glass rv proj">
+            <div class="pimg" style="background: linear-gradient(135deg, #1a0f0f, #0a0a0c);">
+              <img src="atm-proxy.png" alt="ATM Proxy Pattern Demo" loading="lazy" decoding="async"/>
+            </div>
+            <div class="vbody">
+              <span class="pstatus">Academic</span>
+              <h3>ATM Proxy Pattern Demo</h3>
+              <p>A Java console application that simulates secure ATM withdrawals using the Proxy design pattern to control access to account operations.</p>
+              <div class="ptags"><span class="tag">Java</span><span class="tag">OOP</span><span class="tag">Design Patterns</span></div>
+              <div class="links"><span class="soon">Code available on request</span></div>
+            </div>
+          </div>
+
+          <!-- Project card 3 -->
+          <div class="glass rv proj">
+            <div class="pimg" style="background: linear-gradient(135deg, #212128, #0e0e11);">
+              <!-- Emblem placeholder -->
+            </div>
+            <div class="vbody">
+              <span class="pstatus">Live</span>
+              <h3>Portfolio Website</h3>
+              <p>This Iron Man-inspired portfolio: a single-page React site with an interactive 3D ID card, an animated canvas backdrop and a fully responsive layout.</p>
+              <div class="ptags"><span class="tag">React</span><span class="tag">JavaScript</span><span class="tag">CSS</span></div>
+              <div class="links"><span class="soon">Code available on request</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Education section -->
+      <section id="education" class="edu">
+        <div class="edc">
+          <div class="lg"><img src="Belsonda.webp" alt="Belsonda Elementary School" loading="lazy" decoding="async"/></div>
+          <div><h3>Belsonda Elementary School</h3><p>Elementary</p></div>
+        </div>
+        <div class="edc">
+          <div class="lg"><img src="Badas.webp" alt="Badas National High School" loading="lazy" decoding="async"/></div>
+          <div><h3>Badas National High School</h3><p>Junior High School and Senior High School</p></div>
+        </div>
+        <div class="edc">
+          <div class="lg"><img src="DOrSU.webp" alt="Davao Oriental State University" loading="lazy" decoding="async"/></div>
+          <div><h3>Davao Oriental State University</h3><p>College (Current) · 3rd-year BSIT</p></div>
+        </div>
+      </section>
+
+      <!-- Achievements section -->
+      <section id="achievements" class="grid">
+        <div class="glass tech ach">
+          <img class="aimg" src="PSITS Region XI.webp" alt="PSITS Region XI" loading="lazy" decoding="async"/>
+          <div class="yr">2nd Runner-Up · Bronze Medalist</div>
+          <h3 style="font-size:1.05rem; margin:6px 0;">PSITS Region XI Badminton Competition</h3>
+          <p>Bronze Medalist (2nd Runner-Up) at the PSITS Region XI Badminton Competition, proudly representing DOrSU Main Campus.</p>
+        </div>
+        <div class="glass tech ach">
+          <img class="aimg" src="SIGALAKAS.webp" alt="SIGLAKAS 2026" loading="lazy" decoding="async"/>
+          <div class="yr">Men's Singles Badminton Champion</div>
+          <h3 style="font-size:1.05rem; margin:6px 0;">SIGLAKAS 2026</h3>
+          <p>Represented FACET in the SIGLAKAS 2026 Men's Singles Badminton Event and secured 1st Place.</p>
+        </div>
+      </section>
+
+      <!-- Skills section -->
+      <section id="skills" class="grid">
+        <div class="skgrid-wrap">
+          <div class="glass rv skcard">
+            <div class="skhead"><h3>Front End</h3><p>Interfaces I can ship</p></div>
+            <div class="sktiles">
+              <div class="sktile"><span class="skchip"><img src="html.webp" alt="HTML" loading="lazy" decoding="async"/></span><span class="skname">HTML</span></div>
+              <div class="sktile"><span class="skchip"><img src="css.webp" alt="CSS" loading="lazy" decoding="async"/></span><span class="skname">CSS</span></div>
+              <div class="sktile"><span class="skchip"><img src="javascript.webp" alt="JavaScript" loading="lazy" decoding="async"/></span><span class="skname">JavaScript</span></div>
+              <div class="sktile"><span class="skchip"><img src="React.webp" alt="React" loading="lazy" decoding="async"/></span><span class="skname">React</span></div>
+            </div>
+          </div>
+          <div class="glass rv skcard">
+            <div class="skhead"><h3>Back End</h3><p>Server, data & logic</p></div>
+            <div class="sktiles">
+              <div class="sktile"><span class="skchip"><img src="php_.webp" alt="PHP" loading="lazy" decoding="async"/></span><span class="skname">PHP</span></div>
+              <div class="sktile"><span class="skchip"><img src="laravel.svg" alt="Laravel" loading="lazy" decoding="async"/></span><span class="skname">Laravel</span></div>
+              <div class="sktile"><span class="skchip"><img src="mysqlworkbench.webp" alt="MySQL" loading="lazy" decoding="async"/></span><span class="skname">MySQL</span></div>
+            </div>
+          </div>
+          <div class="glass rv skcard">
+            <div class="skhead"><h3>Languages</h3><p>Also in my toolkit</p></div>
+            <div class="sktiles">
+              <div class="sktile"><span class="skchip"><img src="java.webp" alt="Java" loading="lazy" decoding="async"/></span><span class="skname">Java</span></div>
+              <div class="sktile"><span class="skchip"><img src="python.webp" alt="Python" loading="lazy" decoding="async"/></span><span class="skname">Python</span></div>
+            </div>
+          </div>
+          <div class="glass rv skcard">
+            <div class="skhead"><h3>Design Thinking</h3><p>How I approach the work</p></div>
+            <div class="sktiles">
+              <div class="sktile"><span class="skchip"><img src="uiux.svg" alt="UI/UX Design" loading="lazy" decoding="async"/></span><span class="skname">UI/UX Design</span></div>
+              <div class="sktile"><span class="skchip"><img src="problem-solving.svg" alt="Problem Solving" loading="lazy" decoding="async"/></span><span class="skname">Problem Solving</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tech Stack section -->
+      <section id="techstack" class="grid">
+        <div class="tech-grid">
+          <div class="tech-card rv"><div class="tech-icon"><img src="html.webp" alt="HTML5" loading="lazy" decoding="async"/></div><h3>HTML5</h3><p>Structure of the web</p></div>
+          <div class="tech-card rv"><div class="tech-icon"><img src="css.webp" alt="CSS3" loading="lazy" decoding="async"/></div><h3>CSS3</h3><p>Styling & animation</p></div>
+          <div class="tech-card rv"><div class="tech-icon"><img src="javascript.webp" alt="JavaScript" loading="lazy" decoding="async"/></div><h3>JavaScript</h3><p>The language of the browser</p></div>
+          <div class="tech-card rv"><div class="tech-icon"><img src="React.webp" alt="React" loading="lazy" decoding="async"/></div><h3>React</h3><p>Component-based UIs</p></div>
+          <div class="tech-card rv"><div class="tech-icon"><img src="java.webp" alt="Java" loading="lazy" decoding="async"/></div><h3>Java</h3><p>Object-oriented systems</p></div>
+          <div class="tech-card rv"><div class="tech-icon"><img src="python.webp" alt="Python" loading="lazy" decoding="async"/></div><h3>Python</h3><p>Scripting & automation</p></div>
+          <div class="tech-card rv"><div class="tech-icon"><img src="php_.webp" alt="PHP" loading="lazy" decoding="async"/></div><h3>PHP</h3><p>Server-side logic</p></div>
+          <div class="tech-card rv"><div class="tech-icon"><img src="mysqlworkbench.webp" alt="MySQL" loading="lazy" decoding="async"/></div><h3>MySQL</h3><p>Relational databases</p></div>
+          <div class="tech-card rv"><div class="tech-icon"><img src="figma.webp" alt="Figma" loading="lazy" decoding="async"/></div><h3>Figma</h3><p>UI/UX design</p></div>
+          <div class="tech-card rv"><div class="tech-icon"><img src="github.webp" alt="GitHub" loading="lazy" decoding="async"/></div><h3>GitHub</h3><p>Code repository</p></div>
+        </div>
+      </section>
+
+      <!-- Contact section -->
+      <section id="contact" class="cg">
+        <div class="glass">
+          <p>Got a project, a question or an opportunity? Don't hold back.</p>
+          <p class="mailrow">📧 <a href="mailto:adriannerodjem@gmail.com">adriannerodjem@gmail.com</a> <button type="button" class="copy-mail" aria-label="Copy email address">Copy</button></p>
+          <p><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:8px;color:#1877F2;"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.973h-1.513c-1.49 0-1.956.931-1.956 1.887v2.261h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073Z"/></svg> <a href="https://www.instagram.com/a.adiiee/" target="_blank" rel="noopener noreferrer" aria-label="Open Instagram profile a.adiiee_">@a.adiiee_</a></p>
+          <p><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:8px;color:#E4405F;"><path d="M7.75 2h8.5A5.76 5.76 0 0 1 22 7.75v8.5A5.76 5.76 0 0 1 16.25 22h-8.5A5.76 5.76 0 0 1 2 16.25v-8.5A5.76 5.76 0 0 1 7.75 2Zm0 2A3.75 3.75 0 0 0 4 7.75v8.5A3.75 3.75 0 0 0 7.75 20h8.5A3.75 3.75 0 0 0 20 16.25v-8.5A3.75 3.75 0 0 0 16.25 4h-8.5Zm8.75 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg> <a href="https://www.instagram.com/a.adiiee/" target="_blank" rel="noopener noreferrer" aria-label="Open Instagram profile a.adiiee_">@a.adiiee_</a></p>
+          <p class="reply-hint">I usually reply within a day.</p>
+          <div class="social-links">
+            <p>💻 <a href="" target="_blank" rel="noopener">GitHub</a></p>
+            <p>🔗 <a href="" target="_blank" rel="noopener">LinkedIn</a></p>
+            <p>📘 <a href="" target="_blank" rel="noopener">Facebook</a></p>
+          </div>
+          <form onSubmit="return false;">
+            <input type="text" name="name" aria-label="Your name" placeholder="Your name" required/>
+            <input type="email" name="email" aria-label="Your email" placeholder="Your email" required/>
+            <textarea rows="4" name="message" aria-label="Your message" placeholder="Your message" required></textarea>
+            <button type="button" class="btn p">SEND MESSAGE</button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+            <p class="form-hint">This opens your email app with the message ready to send.</p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <a class="btn totop" href="#home">↑ Back to Home</a>
+      <p>© 2026 Adrianne Rodjem P. Cabueñas · Engineered to impress</p>
+    </footer>
+
+    <!-- Intro counter -->
+    <div id="intro" class="bg">
+      <div class="in-glow a"></div><div class="in-glow b"></div>
+      <div class="in-stack">
+        <div class="in-load on"><div class="in-count">78</div><div class="in-bar"><div style="width: 78%;"></div></div></div>
+        <div class="in-welcome on"><p>welcome to <b>my website</b></p></div>
+        <div class="in-logo on"><b>&lt;</b><span>adie</span><b>&gt;</b></div>
+      </div>
+      <div class="in-skip" aria-hidden="true">click or press any key to skip</div>
+    </div>
+
+    <script type="module">
+      // Simple video modal functionality
+      function openVideoModal() {
+        const videoModal = document.createElement('div');
+        videoModal.className = 'vmodal';
+        videoModal.innerHTML = `
+          <div class="vshell" onclick="event.stopPropagation()">
+            <div class="vframe">
+              <video width="100%" height="100%" controls style="background:#000;">
+                <source src="686c7318-e602-4403-a589-1e84f62ac780.mp4" type="video/mp4"/>
+                Your browser does not support the video tag.
+              </video>
+            </div>
+            <button class="vclose" type="button" aria-label="Close video" onclick="this.parentElement.parentElement.remove()">✕</button>
+          </div>
+        `;
+        document.body.appendChild(videoModal);
+      }
+    </script>
+  </body>
+</html>
